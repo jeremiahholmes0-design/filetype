@@ -1,0 +1,40 @@
+print("File Type Identifier")
+
+def input(arg1):
+    ...
+
+filename = input("Enter file path to analyze: ")
+
+
+def file_identity(filename):
+
+    signature = {
+        b"\x89PNG\r\n\x1a\n": "PNG Image",
+        b"\xff\xd8\xff": "JPEG Image",
+        b"%PDF": "PDF Document",
+        b"PK\x03\x04": "ZIP Archive",
+        b"MZ": "Windows Executable (EXE)"
+    }
+
+    try:
+        # Read the first 16 bytes of the file
+        with open(filename, "rb") as f:
+            header = f.read(16)
+
+        print("Header bytes:", header.hex().upper())
+
+        # Check file signatures
+        for sig, filetype in signature.items():
+            if header.startswith(sig):
+                return filetype
+
+        return "Unknown File Type"
+
+    except FileNotFoundError:
+        return "Error: File not found"
+
+    except PermissionError:
+        return "Error: Permission denied"
+
+
+print("File Type:", file_identity(filename))
