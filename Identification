@@ -1,40 +1,95 @@
-print("File Type Identifier")
+import hashlib
+import json
+import os
 
-def input(arg1):
-    ...
+def file_hash(filepath):
+    sha256_hash = hashlib.sha256()
+    try:
+        with open(filepath, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                sha256_hash.update(chunk)
 
-filename = input("Enter file path to analyze: ")
+
+        return sha256_hash.hexdigest()
+    except IOError:
+        return None
 
 
 def file_identity(filename):
 
     signature = {
+
         b"\x89PNG\r\n\x1a\n": "PNG Image",
         b"\xff\xd8\xff": "JPEG Image",
         b"%PDF": "PDF Document",
         b"PK\x03\x04": "ZIP Archive",
         b"MZ": "Windows Executable (EXE)"
     }
-
     try:
-        # Read the first 16 bytes of the file
         with open(filename, "rb") as f:
             header = f.read(16)
 
         print("Header bytes:", header.hex().upper())
 
-        # Check file signatures
         for sig, filetype in signature.items():
             if header.startswith(sig):
                 return filetype
 
-        return "Unknown File Type"
+        return "File is unknown"
 
     except FileNotFoundError:
-        return "Error: File not found"
+        return "File is not Found"
 
     except PermissionError:
-        return "Error: Permission denied"
+        return "Permission not Granted"
+
+    print("File type Idenifer")
+
+   
+
+def file_information(filename):
+    file_size = os.path.getsize(filename)
+    extension = os.path.splitext(filename)[1]
+    return file_size, extension
+    
+def report_status(filename, filetype, sha256, size, extension):
+    report = {
+        "FIlename" : filename,
+        "File Type": filetype,
+        "Extension" : extension,
+        "File Size" : size,
+        "SHA256": sha256
+        }
+    with open("file_report.json", "w") as f:
+        json.dump(report, f, indent=4)
+
+        print("\nReport is saved")
+
+def main():
+    print("=======================")
+    print("  FILE TYPE IDENTIFIER ")
+    print("=======================")
+
+    filename = input("Enter file path to analyze: ")
+
+    if os.path.isfile(filename):
+        filetype = file_identity(filename)
+        sha256 = file_hash(filename)
+        size, extension = file_information(filename)
+
+        print ("\n FILE RESULTS")
+
+        print("Filename:", os.path.basename(filename))
+        print("Extension:", extension)
+        print("Detected File Type:", filetype)
+        print("File Size:", size, "bytes")
+        print("SHA-256:", sha256)
 
 
-print("File Type:", file_identity(filename))
+        report_status(filename, filetype, sha256, size, extension)
+
+    else:
+        print("Error: file does not exist.")
+
+if __name__ == "__main__":
+    main()
