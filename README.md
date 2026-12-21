@@ -9,7 +9,11 @@ There is where File type Identifier plays a key role in breaking down the file.
 
 Aspects of Code:
 Written in python
+
+
 Imported json
+
+
 Imported os
 
 Operated:
