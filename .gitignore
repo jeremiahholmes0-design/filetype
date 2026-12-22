@@ -1,223 +1,96 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[codz]
-*$py.class
+import hashlib
+import json
+import os
 
-# C extensions
-*.so
+def file_hash(filepath):
+    sha256_hash = hashlib.sha256()
+    try:
+        with open(filepath, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                sha256_hash.update(chunk)
 
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
 
-# PyInstaller
-#   Usually these files are written by a python script from a template
-#   before PyInstaller builds the exe, so as to inject date/other infos into it.
-*.manifest
-*.spec
+        return sha256_hash.hexdigest()
+    except IOError:
+        return None
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
 
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py.cover
-*.lcov
-.hypothesis/
-.pytest_cache/
-cover/
+def file_identity(filename):
 
-# Translations
-*.mo
-*.pot
+    signature = {
 
-# Django stuff:
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
+        b"\x89PNG\r\n\x1a\n": "PNG Image",
+        b"\xff\xd8\xff": "JPEG Image",
+        b"%PDF": "PDF Document",
+        b"PK\x03\x04": "ZIP Archive",
+        b"MZ": "Windows Executable (EXE)"
+    }
+    try:
+        with open(filename, "rb") as f:
+            header = f.read(16)
 
-# Flask stuff:
-instance/
-.webassets-cache
+        print("Header bytes:", header.hex().upper())
 
-# Scrapy stuff:
-.scrapy
+        for sig, filetype in signature.items():
+            if header.startswith(sig):
+                return filetype
 
-# Sphinx documentation
-docs/_build/
+        return "File is unknown"
 
-# PyBuilder
-.pybuilder/
-target/
+    except FileNotFoundError:
+        return "File is not Found"
 
-# Jupyter Notebook
-.ipynb_checkpoints
+    except PermissionError:
+        return "Permission not Granted"
 
-# IPython
-profile_default/
-ipython_config.py
+    print("File type Idenifer")
 
-# pyenv
-#   For a library or package, you might want to ignore these files since the code is
-#   intended to run in multiple environments; otherwise, check them in:
-# .python-version
+   
 
-# pipenv
-#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
-#   However, in case of collaboration, if having platform-specific dependencies or dependencies
-#   having no cross-platform support, pipenv may install dependencies that don't work, or not
-#   install all needed dependencies.
-# Pipfile.lock
+def file_information(filename):
+    file_size = os.path.getsize(filename)
+    extension = os.path.splitext(filename)[1]
+    return file_size, extension
+    
+def report_status(filename, filetype, sha256, size, extension):
+    report = {
+        "FIlename" : filename,
+        "File Type": filetype,
+        "Extension" : extension,
+        "File Size" : size,
+        "SHA256": sha256
+        }
+    with open("file_report.json", "w") as f:
+        json.dump(report, f, indent=4)
 
-# uv
-#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-# uv.lock
+        print("\nReport is saved")
 
-# poetry
-#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
-# poetry.lock
-# poetry.toml
+def main():
+    print("=======================")
+    print("  FILE TYPE IDENTIFIER ")
+    print("=======================")
 
-# pdm
-#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
-#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
-#   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
-# pdm.lock
-# pdm.toml
-.pdm-python
-.pdm-build/
+    filename = input("Enter file path to analyze: ")
 
-# pixi
-#   Similar to Pipfile.lock, it is generally recommended to include pixi.lock in version control.
-# pixi.lock
-#   Pixi creates a virtual environment in the .pixi directory, just like venv module creates one
-#   in the .venv directory. It is recommended not to include this directory in version control.
-.pixi/*
-!.pixi/config.toml
+    if os.path.isfile(filename):
+        filetype = file_identity(filename)
+        sha256 = file_hash(filename)
+        size, extension = file_information(filename)
 
-# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
-__pypackages__/
+        print ("\n FILE RESULTS")
 
-# Celery stuff
-celerybeat-schedule*
-celerybeat.pid
+        print("Filename:", os.path.basename(filename))
+        print("Extension:", extension)
+        print("Detected File Type:", filetype)
+        print("File Size:", size, "bytes")
+        print("SHA-256:", sha256)
 
-# Redis
-*.rdb
-*.aof
-*.pid
 
-# RabbitMQ
-mnesia/
-rabbitmq/
-rabbitmq-data/
+        report_status(filename, filetype, sha256, size, extension)
 
-# ActiveMQ
-activemq-data/
+    else:
+        print("Error: file does not exist.")
 
-# SageMath parsed files
-*.sage.py
+if __name__ == "__main__":
+    main()
 
-# Environments
-.env
-.envrc
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-
-# Conda environments
-conda-meta/
-
-# Spyder project settings
-.spyderproject
-.spyproject
-
-# Rope project settings
-.ropeproject
-
-# mkdocs/Zensical documentation
-/site
-
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Pyre type checker
-.pyre/
-
-# pytype static type analyzer
-.pytype/
-
-# Cython debug symbols
-cython_debug/
-
-# PyCharm
-#   JetBrains specific template is maintained in a separate JetBrains.gitignore that can
-#   be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
-#   and can be added to the global gitignore or merged into this file.  For a more nuclear
-#   option (not recommended) you can uncomment the following to ignore the entire idea folder.
-# .idea/
-
-# Abstra
-#   Abstra is an AI-powered process automation framework.
-#   Ignore directories containing user credentials, local state, and settings.
-#   Learn more at https://abstra.io/docs
-.abstra/
-
-# Visual Studio Code
-#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore that
-#   can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
-#   and can be added to the global gitignore or merged into this file. However, if you prefer, you
-#   could uncomment the following to ignore the entire vscode folder
-# .vscode/
-# Temporary file for partial code execution
-tempCodeRunnerFile.py
-
-# Ruff stuff:
-.ruff_cache/
-
-# PyPI configuration file
-.pypirc
-
-# Marimo
-marimo/_static/
-marimo/_lsp/
-__marimo__/
-
-# Streamlit
-.streamlit/secrets.toml
