@@ -1,2 +1,1 @@
-# filetype
-Issue:
+File type identifier
