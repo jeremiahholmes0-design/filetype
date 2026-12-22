@@ -12,7 +12,7 @@ Solution:
 First: I have created a File type identifier that includes python, Json, and os.
 
 
-I implemented binary signatures to exam the file also I have implmented an SHA-256 crypotgrpahic hashing to veifiry the integrity of the file.
+I implemented binary signatures to exam the file also I have implmented an SHA-256 crypotgrpahic hashing to verify the integrity of the file.
 
 
 I also tested the Coded file through my VirtualBox lab in an controlled enviornment.
